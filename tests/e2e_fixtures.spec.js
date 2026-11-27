@@ -10,16 +10,16 @@ test('Parcours E2E avec Fixtures personnalisées', async ({ loginPage, productsP
   await productsPage.goto();
   await productsPage.searchProduct('Dress');
   await productsPage.openFirstProductAndAddToCart();
+  await productsPage.searchProduct('Dress');
+  await productsPage.openFirstProductAndAddToCart();
   await expect(productsPage.confirmationMessage).toBeVisible();
-});{
-  "invalidUser": {
-    "email": "test@example.com",
-    "password": "WrongPassword123",
-    "expectedError": "Your email or password is incorrect!"
+});
+
+const testData = {
+  invalidUser: {
+    email: 'test@example.com',
+    password: 'WrongPassword123',
+    expectedError: 'Your email or password is incorrect!'
   },
-  "searchProducts": [
-    "Dress",
-    "Top",
-    "Jeans"
-  ]
-}
+  searchProducts: ['Dress', 'Top', 'Jeans']
+};
