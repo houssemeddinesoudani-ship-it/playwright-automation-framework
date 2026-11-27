@@ -33,4 +33,10 @@ async goto() {
     await this.searchButton.click();
     await this.page.locator('.features_items').waitFor({ state: 'visible', timeout: 15000 });
   }
+  async openFirstProductAndAddToCart() {
+    await this.firstProductAddToCart.scrollIntoViewIfNeeded();
+    await this.firstProductAddToCart.waitFor({ state: 'visible', timeout: 15000 });
+    await this.firstProductAddToCart.click();
+    await this.confirmationMessage.waitFor({ state: 'visible', timeout: 15000 });
+  }
 }
