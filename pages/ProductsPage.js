@@ -18,7 +18,20 @@ async goto() {
   });
 }
 
- async gotoProducts() {
+async gotoProducts() {
+    await this.page.route('**/*', route => {
+      const url = route.request().url();
+      if (
+        url.includes('doubleclick') ||
+        url.includes('googlesyndication') ||
+        url.includes('googleadservices') ||
+        url.includes('adservice')
+      ) {
+        return route.abort();
+      }
+      return route.continue();
+    });
+
     if (!this.page.url().includes('/products')) {
       await this.page.goto('https://automationexercise.com/products', {
         waitUntil: 'domcontentloaded'
@@ -33,10 +46,10 @@ async goto() {
     await this.searchButton.click();
     await this.page.locator('.features_items').waitFor({ state: 'visible', timeout: 15000 });
   }
+
   async openFirstProductAndAddToCart() {
     await this.firstProductAddToCart.scrollIntoViewIfNeeded();
     await this.firstProductAddToCart.waitFor({ state: 'visible', timeout: 15000 });
-    await this.firstProductAddToCart.click();
+    await this.firstProductAddToCart.click({ force: true });
     await this.confirmationMessage.waitFor({ state: 'visible', timeout: 15000 });
   }
-}
