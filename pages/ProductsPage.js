@@ -12,20 +12,18 @@ export class ProductsPage {
     this.confirmationMessage = page.locator('#cartModal .modal-content');
   }
 
-async goto() {
-  await this.page.goto('https://automationexercise.com/products', {
-    waitUntil: 'domcontentloaded'
-  });
-}
+  async goto() {
+    await this.gotoProducts();
+  }
 
-async gotoProducts() {
-    await this.page.route('**/*', route => {
+  async gotoProducts() {
+    await this.page.route('**/*', (route) => {
       const url = route.request().url();
       if (
-        url.includes('doubleclick') ||
-        url.includes('googlesyndication') ||
-        url.includes('googleadservices') ||
-        url.includes('adservice')
+        url.includes('doubleclick.net') ||
+        url.includes('googlesyndication.com') ||
+        url.includes('googleadservices.com') ||
+        url.includes('adservice.google')
       ) {
         return route.abort();
       }
@@ -34,7 +32,7 @@ async gotoProducts() {
 
     if (!this.page.url().includes('/products')) {
       await this.page.goto('https://automationexercise.com/products', {
-        waitUntil: 'domcontentloaded'
+        waitUntil: 'domcontentloaded',
       });
     }
     await this.searchInput.waitFor({ state: 'visible', timeout: 15000 });
@@ -48,8 +46,20 @@ async gotoProducts() {
   }
 
   async openFirstProductAndAddToCart() {
-    await this.firstProductAddToCart.scrollIntoViewIfNeeded();
-    await this.firstProductAddToCart.waitFor({ state: 'visible', timeout: 15000 });
-    await this.firstProductAddToCart.click({ force: true });
-    await this.confirmationMessage.waitFor({ state: 'visible', timeout: 15000 });
+    const productCard = this.page.locator('.product-image-wrapper').first();
+    await productCard.scrollIntoViewIfNeeded();
+
+    const addButton = productCard.locator('.productinfo .add-to-cart').first();
+    await addButton.waitFor({ state: 'visible', timeout: 15000 });
+    await addButton.scrollIntoViewIfNeeded();
+    await addButton.click({ force: true });
+
+    try {
+      await this.confirmationMessage.waitFor({ state: 'visible', timeout: 8000 });
+    } catch {
+      await addButton.scrollIntoViewIfNeeded();
+      await addButton.click({ force: true });
+      await this.confirmationMessage.waitFor({ state: 'visible', timeout: 15000 });
+    }
   }
+}
